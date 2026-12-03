@@ -113,6 +113,12 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
 .association-editor .submission-preview dd { overflow-wrap: anywhere; }
 .association-feedback + .association-feedback { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .55rem; }
 .association-feedback h4 { margin: .35rem 0; color: var(--teal); }
+.media-task { padding: 1rem; }
+.media-task ol, .media-task ul { margin: .45rem 0 .8rem; padding-inline-start: 1.55rem; }
+.media-task li + li { margin-top: .2rem; }
+.media-task h4 { margin: .9rem 0 .35rem; color: var(--teal); }
+.media-task .gas-delivery { border-top: 1px solid var(--line); margin-top: .9rem; }
+.media-task [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -452,6 +458,43 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
       </details>
   </section>
 </main>
+<template id="media-task-template">
+  <section class="submission-editor media-task">
+    <h3>今日任務｜設計共讀數位教具</h3>
+    <p>用生成式 AI 製作一件可在共讀現場操作的數位教具，能投放在大電視或用平板操作。</p>
+    <ol>
+      <li>從本組繪本選一頁，決定要在共讀前、中或後使用。</li>
+      <li>想一想讀到這一頁時，老師需要怎麼引導，孩子又需要什麼支持才能讀懂故事。</li>
+      <li>設計一個互動，讓一年級孩子透過觀察、選擇、配對或錄音，表達自己對故事的理解。</li>
+    </ol>
+    <details class="submission-panel">
+      <summary>教學媒體設計參考（擇一即可）</summary>
+      <ul>
+        <li>讓孩子找出容易忽略的圖像細節。</li>
+        <li>讓孩子選一個合適的詞，說出角色的心情。</li>
+        <li>讓孩子先想起自己的生活經驗，再回到故事找相似的地方。</li>
+        <li>讓孩子練習在衝突中怎麼回應別人。</li>
+        <li>讓孩子聽語氣、看表情，推想角色的心情。</li>
+      </ul>
+    </details>
+    <div class="gas-delivery">
+      <h4>繳交成果｜GAS Web App 連結</h4>
+      <p>完成後，請用 Google Apps Script（GAS）部署為網頁應用程式，並貼上結尾為 <code>/exec</code> 的網址。繳交前，請用同學的帳號或無痕視窗確認其他人也能開啟並操作。</p>
+      <p class="submission-date gas-date" hidden></p>
+      <a class="book-link gas-open" target="_blank" rel="noopener noreferrer" hidden>開啟已繳交的數位教具</a>
+      <form class="submission-form gas-form">
+        <label>數位教具的 GAS 連結
+          <input name="gasUrl" type="url" maxlength="2048" required disabled placeholder="https://script.google.com/macros/s/…/exec">
+        </label>
+        <div class="submission-actions">
+          <button type="submit" disabled>儲存 GAS 連結</button>
+          <button class="gas-retry" type="button" hidden>重新讀取</button>
+        </div>
+        <p class="submission-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</template>
 <script>
 (() => {
   const api = "https://w11-picturebook-submissions.yenningsu.chatgpt.site" + '/api/submissions';
@@ -472,6 +515,93 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
     if (text) element.textContent = text;
     if (className) element.className = className;
     return element;
+  }
+
+  function mountMediaTask(group, number) {
+    const template = document.querySelector('#media-task-template');
+    const section = template.content.firstElementChild.cloneNode(true);
+    const heading = section.querySelector('h3');
+    heading.id = 'media-task-' + number;
+    section.setAttribute('aria-labelledby', heading.id);
+    group.querySelector('.group-body').append(section);
+    const endpoint = api.replace(/submissions$/, 'media-projects') + '/' + number;
+    const form = section.querySelector('.gas-form');
+    const input = form.elements.namedItem('gasUrl');
+    const save = form.querySelector('[type=submit]');
+    const status = form.querySelector('[role=status]');
+    const retryLoad = form.querySelector('.gas-retry');
+    const open = section.querySelector('.gas-open');
+    const date = section.querySelector('.gas-date');
+    let record;
+    let busy = false;
+
+    function show(next) {
+      record = next;
+      open.hidden = !next.gasUrl;
+      if (next.gasUrl) open.href = next.gasUrl;
+      else open.removeAttribute('href');
+      date.hidden = false;
+      date.textContent = next.gasUrl && next.updatedAt
+        ? '最後繳交時間　' + dateFormat.format(new Date(next.updatedAt))
+        : '本組尚未繳交 GAS 連結。';
+    }
+
+    function setBusy(value) {
+      busy = value;
+      input.disabled = save.disabled = value || !record;
+      retryLoad.disabled = value;
+    }
+
+    async function load() {
+      if (busy || (record && input.value !== record.gasUrl)) return;
+      setBusy(true);
+      retryLoad.hidden = true;
+      status.textContent = '正在讀取本組的 GAS 連結…';
+      try {
+        const result = await fetch(endpoint, { cache: 'no-store', credentials: 'omit' });
+        if (!result.ok) throw new Error();
+        show((await result.json()).record);
+        input.value = record.gasUrl;
+        status.textContent = '';
+      } catch {
+        status.textContent = '暫時無法讀取 GAS 連結，請重試。';
+        retryLoad.hidden = false;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy || !record) return;
+      const gasUrl = input.value.trim();
+      setBusy(true);
+      status.textContent = '儲存中…';
+      try {
+        const result = await fetch(endpoint, {
+          method: 'PUT', credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gasUrl, revision: record.revision }),
+        });
+        const data = await result.json();
+        if (result.status === 409 && data.record) {
+          show(data.record);
+          status.textContent = '上方是其他人剛繳交的連結。你貼上的網址仍在欄位中，確認要更新後再按一次儲存。';
+          return;
+        }
+        if (!result.ok) throw new Error(data.error || '暫時無法儲存。');
+        show(data.record);
+        input.value = record.gasUrl;
+        status.textContent = 'GAS 連結已儲存，其他裝置也能查看。';
+      } catch (error) {
+        status.textContent = error instanceof TypeError ? '連線失敗，請稍後重試。' : error.message;
+      } finally {
+        setBusy(false);
+      }
+    });
+    retryLoad.addEventListener('click', load);
+    group.addEventListener('toggle', () => { if (group.open) load(); });
+    if (group.open) load();
   }
 
   function renderSaved(state, record) {
@@ -580,6 +710,7 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
     group.querySelector('.group-body').append(section);
     const state = { group, number, pendingReview, originalStatus, originalTitle, originalBookUrl, bookLink, bookDate, inputs, preview, save, upload, loadNew, record: null };
     states.push(state);
+    mountMediaTask(group, number);
 
     loadNew.addEventListener('click', () => {
       loadInputs(state);
@@ -865,7 +996,8 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
       }
     });
     section.append(received);
-    state.group.querySelector('.group-body').append(section);
+    const groupBody = state.group.querySelector('.group-body');
+    groupBody.insertBefore(section, groupBody.querySelector('.media-task'));
   }
 
   async function loadAssociationTask() {
