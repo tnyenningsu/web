@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="教學媒體與應用 W11 數位繪本作品連結、七項檢核指標與各組回饋。">
 <meta name="theme-color" content="#123b36">
-<title>W11 數位繪本｜各組回饋</title>
+<title>數位繪本</title>
 <style>
 :root {
   color-scheme: light;
@@ -119,6 +119,7 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
 .media-task h4 { margin: .9rem 0 .35rem; color: var(--teal); }
 .media-task .gas-delivery { border-top: 1px solid var(--line); margin-top: .9rem; }
 .media-task [hidden] { display: none; }
+.media-task .submission-form select { display: block; width: 100%; margin-top: .22rem; padding: .55rem .62rem; border: 1px solid #97ada5; border-radius: .3rem; background: var(--white); color: var(--ink); font: inherit; font-weight: 400; }
 </style>
 </head>
 <body>
@@ -460,39 +461,51 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
 </main>
 <template id="media-task-template">
   <section class="submission-editor media-task">
-    <h3>今日任務｜設計共讀數位教具</h3>
-    <p>用生成式 AI 製作一件可在共讀現場操作的數位教具，能投放在大電視或用平板操作。</p>
+    <h3>設計共讀使用的數位互動工具</h3>
+    <p>用生成式 AI 製作一件可在共讀現場操作的數位互動工具，能投放在大電視或用平板操作。</p>
     <ol>
-      <li>從本組繪本選一頁，決定要在共讀前、中或後使用。</li>
-      <li>想一想讀到這一頁時，老師需要怎麼引導，孩子又需要什麼支持才能讀懂故事。</li>
-      <li>設計一個互動，讓一年級孩子透過觀察、選擇、配對或錄音，表達自己對故事的理解。</li>
+      <li>從本組繪本選擇一到數頁，決定要在共讀前、中或後使用。</li>
+      <li>想一想讀到這幾頁時，老師可能需要怎麼引導，孩子又需要什麼支持才能理解故事。</li>
+      <li>設計一個互動工具，讓一年級孩子透過觀察、選擇、配對或錄音，表達自己對故事的理解。</li>
     </ol>
     <details class="submission-panel">
-      <summary>教學媒體設計參考（擇一即可）</summary>
+      <summary>工具可提供的支持（參考，不限以下方向）</summary>
       <ul>
-        <li>讓孩子找出容易忽略的圖像細節。</li>
-        <li>讓孩子選一個合適的詞，說出角色的心情。</li>
-        <li>讓孩子先想起自己的生活經驗，再回到故事找相似的地方。</li>
-        <li>讓孩子練習在衝突中怎麼回應別人。</li>
-        <li>讓孩子聽語氣、看表情，推想角色的心情。</li>
+        <li>看見容易忽略的圖像細節</li>
+        <li>找到適合的詞表達角色心情</li>
+        <li>把生活經驗連回故事</li>
+        <li>練習在衝突中回應別人</li>
+        <li>從語氣和表情推想角色心情</li>
       </ul>
     </details>
-    <div class="gas-delivery">
-      <h4>繳交成果｜GAS Web App 連結</h4>
-      <p>完成後，請用 Google Apps Script（GAS）部署為網頁應用程式，並貼上結尾為 <code>/exec</code> 的網址。繳交前，請用同學的帳號或無痕視窗確認其他人也能開啟並操作。</p>
-      <p class="submission-date gas-date" hidden></p>
-      <a class="book-link gas-open" target="_blank" rel="noopener noreferrer" hidden>開啟已繳交的數位教具</a>
-      <form class="submission-form gas-form">
+    <form class="submission-form gas-form">
+      <h4>填寫本組工具設計</h4>
+      <label>使用時機
+        <select name="stage" required disabled>
+          <option value="">請選擇一個閱讀階段</option>
+          <option value="before">閱讀前</option>
+          <option value="during">閱讀中</option>
+          <option value="after">閱讀後</option>
+        </select>
+      </label>
+      <label>這個工具可以提供什麼支持？
+        <textarea name="support" rows="3" maxlength="1000" required disabled placeholder="例如：孩子可以點選插圖中的表情與動作，再說說這些線索讓他覺得角色是什麼心情。"></textarea>
+      </label>
+      <div class="gas-delivery">
+        <h4>繳交成果｜GAS Web App 連結</h4>
+        <p>可以先儲存設計，工具完成後再補上 GAS 網頁應用程式的 <code>/exec</code> 網址。繳交前，請用同學的帳號或無痕視窗確認其他人也能開啟並操作。</p>
+        <p class="submission-date gas-date" hidden></p>
+        <a class="book-link gas-open" target="_blank" rel="noopener noreferrer" hidden>開啟已繳交的數位教具</a>
         <label>數位教具的 GAS 連結
-          <input name="gasUrl" type="url" maxlength="2048" required disabled placeholder="https://script.google.com/macros/s/…/exec">
+          <input name="gasUrl" type="url" maxlength="2048" disabled placeholder="https://script.google.com/macros/s/…/exec">
         </label>
-        <div class="submission-actions">
-          <button type="submit" disabled>儲存 GAS 連結</button>
-          <button class="gas-retry" type="button" hidden>重新讀取</button>
-        </div>
-        <p class="submission-status" role="status"></p>
-      </form>
-    </div>
+      </div>
+      <div class="submission-actions">
+        <button type="submit" disabled>儲存本組設計</button>
+        <button class="gas-retry" type="button" hidden>重新讀取</button>
+      </div>
+      <p class="submission-status" role="status"></p>
+    </form>
   </section>
 </template>
 <script>
@@ -526,7 +539,8 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
     group.querySelector('.group-body').append(section);
     const endpoint = api.replace(/submissions$/, 'media-projects') + '/' + number;
     const form = section.querySelector('.gas-form');
-    const input = form.elements.namedItem('gasUrl');
+    const inputNames = ['stage', 'support', 'gasUrl'];
+    const inputs = Object.fromEntries(inputNames.map(name => [name, form.elements.namedItem(name)]));
     const save = form.querySelector('[type=submit]');
     const status = form.querySelector('[role=status]');
     const retryLoad = form.querySelector('.gas-retry');
@@ -548,23 +562,28 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
 
     function setBusy(value) {
       busy = value;
-      input.disabled = save.disabled = value || !record;
+      save.disabled = value || !record;
+      for (const input of Object.values(inputs)) input.disabled = save.disabled;
       retryLoad.disabled = value;
     }
 
+    function fillSaved() {
+      for (const name of inputNames) inputs[name].value = record[name] || '';
+    }
+
     async function load() {
-      if (busy || (record && input.value !== record.gasUrl)) return;
+      if (busy || (record && inputNames.some(name => inputs[name].value !== (record[name] || '')))) return;
       setBusy(true);
       retryLoad.hidden = true;
-      status.textContent = '正在讀取本組的 GAS 連結…';
+      status.textContent = '正在讀取本組的設計與作品連結…';
       try {
         const result = await fetch(endpoint, { cache: 'no-store', credentials: 'omit' });
         if (!result.ok) throw new Error();
         show((await result.json()).record);
-        input.value = record.gasUrl;
+        fillSaved();
         status.textContent = '';
       } catch {
-        status.textContent = '暫時無法讀取 GAS 連結，請重試。';
+        status.textContent = '暫時無法讀取本組設計，請重試。';
         retryLoad.hidden = false;
       } finally {
         setBusy(false);
@@ -574,25 +593,32 @@ summary:hover, .group[open] > summary { background: var(--teal-soft); }
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (busy || !record) return;
-      const gasUrl = input.value.trim();
+      const draft = Object.fromEntries(inputNames.map(name => [name, inputs[name].value.trim()]));
+      if (!draft.support) {
+        status.textContent = '請說明這個工具可以提供什麼支持。';
+        inputs.support.focus();
+        return;
+      }
       setBusy(true);
       status.textContent = '儲存中…';
       try {
         const result = await fetch(endpoint, {
           method: 'PUT', credentials: 'omit',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ gasUrl, revision: record.revision }),
+          body: JSON.stringify({ ...draft, revision: record.revision }),
         });
         const data = await result.json();
         if (result.status === 409 && data.record) {
           show(data.record);
-          status.textContent = '上方是其他人剛繳交的連結。你貼上的網址仍在欄位中，確認要更新後再按一次儲存。';
+          status.textContent = '其他人剛更新本組資料。你的輸入仍保留，確定要以這份內容更新時，再按一次儲存。';
           return;
         }
         if (!result.ok) throw new Error(data.error || '暫時無法儲存。');
         show(data.record);
-        input.value = record.gasUrl;
-        status.textContent = 'GAS 連結已儲存，其他裝置也能查看。';
+        fillSaved();
+        status.textContent = record.gasUrl
+          ? '本組設計與 GAS 連結已儲存，其他裝置也能查看。'
+          : '本組設計已儲存，工具完成後可再補上 GAS 連結。';
       } catch (error) {
         status.textContent = error instanceof TypeError ? '連線失敗，請稍後重試。' : error.message;
       } finally {
